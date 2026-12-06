@@ -20,11 +20,11 @@ function utils.loadFile(path)
 	local file, err = io.open(path, "r")
 	if not file then
 		-- Try also returning data from inside the executable if fused.
-		return love.filesystem.read(path)
+		local contents = love.filesystem.read(path)
+		return contents
 	end
-	io.input(file)
-	local contents = io.read("*a")
-	io.close(file)
+	local contents = file:read("*a")
+	file:close()
 	return contents
 end
 
@@ -42,11 +42,11 @@ function utils.loadFileBinary(path)
 	local file, err = io.open(path, "rb")
 	if not file then
 		-- Try also returning data from inside the executable if fused.
-		return love.filesystem.read(path)
+		local contents = love.filesystem.read(path)
+		return contents
 	end
-	io.input(file)
-	local contents = io.read("*a")
-	io.close(file)
+	local contents = file:read("*a")
+	file:close()
 	return contents
 end
 
@@ -64,9 +64,8 @@ end
 function utils.saveFile(path, data, append)
 	local file, err = io.open(path, append and "a" or "w")
 	assert(file, string.format("Failed to save file: %s (%s)", path, err))
-	io.output(file)
-	io.write(data)
-	io.close(file)
+	file:write(data)
+	file:close()
 end
 
 ---Loads a file from a given path and interprets it as JSON data. Returns `nil` if the file doesn't exist. Errors out if the file does not contain valid JSON data.
@@ -355,22 +354,25 @@ function utils.iTableGetLastValueIndex(t, v)
 end
 
 ---Removes the first occurence of the value `v` from the table `t`. Don't use this on keyed tables!
+---Returns the removed value.
 ---@param t table The table to be checked.
 ---@param v any The value to be removed from the table `t`.
+---@return any?
 function utils.iTableRemoveFirstValue(t, v)
 	local i = utils.iTableGetValueIndex(t, v)
 	if i then
-		table.remove(t, i)
+		return table.remove(t, i)
 	end
 end
 
 ---Removes the last occurence of the value `v` from the table `t`. Don't use this on keyed tables!
+---Returns the removed value.
 ---@param t table The table to be checked.
 ---@param v any The value to be removed from the table `t`.
 function utils.iTableRemoveLastValue(t, v)
 	local i = utils.iTableGetLastValueIndex(t, v)
 	if i then
-		table.remove(t, i)
+		return table.remove(t, i)
 	end
 end
 
@@ -394,13 +396,13 @@ end
 function utils.tableRemoveDuplicatesInplace(t)
 	local values = {}
 	local i = 1
-	while i < #t do
-		if values[t[i]] then
-			table.remove(t, i)
-		else
+	while t[i] do
+		if not values[t[i]] then
+			values[t[i]] = true
 			i = i + 1
+		else
+			table.remove(t, i)
 		end
-		values[t[i]] = true
 	end
 end
 
@@ -522,9 +524,57 @@ function utils.tableShuffle(t)
 	end
 end
 
----Returns a list of all keys in table `t`, sorted alphabetically.
----@param t table The table from which the keys will be sourced.
+---Returns `true` if all values of keys in table `t` match values of keys in table `e`.
+---@param t table The table to be checked against.
+---@param e table The table specifying the requirements for table `t` to pass.
+---@return boolean
+function utils.tableMatch(t, e)
+	for k, v in pairs(e) do
+		if t[k] ~= v then
+			return false
+		end
+	end
+	return true
+end
+
+---Returns the amount of all keys in table `t`.
+---@param t table The table of which the keys will be counted.
+---@return integer
+function utils.tableCountKeys(t)
+	local n = 0
+	for k, v in pairs(t) do
+		n = n + 1
+	end
+	return n
+end
+
+---Turns all keys in table `t` to strings and returns a new table.
+---@generic T
+---@param t table<any, T> The table to stringify the keys for.
+---@return table<string, T>
+function utils.stringifyKeys(t)
+	local r = {}
+	for k, v in pairs(t) do
+		r[tostring(k)] = v
+	end
+	return r
+end
+
+---Turns all keys in table `t` to numbers if possible and returns a new table.
+---@param t table The table to numify the keys for.
 ---@return table
+function utils.numifyKeys(t)
+	local r = {}
+	for k, v in pairs(t) do
+		r[tonumber(k) or k] = v
+	end
+	return r
+end
+
+---Returns a list of all keys in table `t`, sorted alphabetically.
+---@generic T
+---@param t table<T, any> The table from which the keys will be sourced.
+---@return T[]
 function utils.tableGetSortedKeys(t)
 	local keys = {}
 	for k, v in pairs(t) do
@@ -572,7 +622,7 @@ function utils.strSplit(s, k)
 	local result = {}
 	local l = k:len()
 	while true do
-		local n = s:find("%" .. k)
+		local n = s:find(k, 1, true)
 		if n then
 			table.insert(result, s:sub(1, n - 1))
 			s = s:sub(n + l)
@@ -600,6 +650,15 @@ end
 ---@return string
 function utils.strJoin(t, k)
 	return table.concat(t, k)
+end
+
+---Replaces `a` with `b` in string `s`.
+---@param s string The string to be modified.
+---@param a string Phrase to be replaced.
+---@param b string Phrase to be inserted.
+---@return string
+function utils.strReplace(s, a, b)
+	return utils.strJoin(utils.strSplit(s, a), b)
 end
 
 ---Indents a string `s` by adding `n` spaces at the front of each line.
@@ -712,11 +771,38 @@ function utils.strIsInWholeBracket(s)
 	return true
 end
 
+---Returns the first line in the string `s` which contains the clause `c`.
+---Returns `nil` if no such line has been found.
+---@param s string The string to be searched.
+---@param c string The expected beginning of any of the lines of the string `s`.
+---@return string?
+function utils.strFindLine(s, c)
+	local pos = s:find(c, 1, true)
+	if pos then
+		local pos1 = s:len() - s:reverse():find("\n", s:len() - pos, true)
+		local pos2 = s:find("\n", pos, true)
+		return s:sub(pos1 + 2, pos2 - 1)
+	end
+end
+
+---Pads string `s` with character `c` so that its total length is `n`.
+---Padding appears on the right side (text is aligned left) and too long strings are trimmed.
+---@param s string The input string.
+---@param n integer How many characters should there be in total.
+---@param c string? The character (or a sequence of characters) to be added. Defaults to spaces.
+---@return string
+function utils.strPad(s, n, c)
+	c = (c and utf8.len(c) > 0) and c or " "
+	s = s .. c:rep(math.ceil((n - utf8.len(s)) / utf8.len(c)))
+	return s:sub(1, (utf8.offset(s, n + 1) or s:len() + 1) - 1)
+end
+
 ---Encodes the provided string into a form that can be used in a URL.
 ---@param s string The string to be encoded.
 ---@return string
 function utils.strEncodeURL(s)
-	return s:gsub("%%", "%%25"):gsub("#", "%%23"):gsub("&", "%%26"):gsub(" ", "%%20"):gsub("\n", "%%0a")
+	local result = s:gsub("%%", "%%25"):gsub("#", "%%23"):gsub("&", "%%26"):gsub(" ", "%%20"):gsub("\n", "%%0a")
+	return result
 end
 
 ---Strips the extension from a path to a file.
@@ -1031,6 +1117,25 @@ function utils.getBit(n, b)
 	return math.floor((n % (2 ^ b)) / (2 ^ (b - 1))) ~= 0
 end
 
+---Returns an angle from the provided list that is the closest to the specified angle.
+---Angles are provided in radians, loop around at `pi*2` and should be normalized before being passed to this function.
+---If no angles are provided, returns `angle` itself to ensure a number is always returned.
+---@param angle number The angle to find the closest angle to.
+---@param angles number[] The angles to pick from.
+---@return number
+function utils.getClosestAngle(angle, angles)
+	local closest = nil
+	local diff = math.huge
+	for i, tested in ipairs(angles) do
+		local d = math.pi - math.abs((angle - tested) % (math.pi * 2) - math.pi)
+		if d < diff then
+			closest = tested
+			diff = d
+		end
+	end
+	return closest or angle
+end
+
 --####################################################--
 ---------------- C O L O R E D   T E X T ---------------
 --####################################################--
@@ -1248,6 +1353,22 @@ function utils.prettifyTable(tbl, indent, usedTables)
 	end
 	utils.ctextAdd(result, isArray and "]" or "}", white)
 	return result
+end
+
+--##########################################################--
+---------------- L O V E 2 D - S P E C I F I C ---------------
+--##########################################################--
+
+---Returns whether the Shift key is pressed.
+---@return boolean
+function utils.isShiftPressed()
+	return love.keyboard.isDown("lshift") or love.keyboard.isDown("rshift")
+end
+
+---Returns whether the Ctrl key is pressed.
+---@return boolean
+function utils.isCtrlPressed()
+	return love.keyboard.isDown("lctrl") or love.keyboard.isDown("rctrl")
 end
 
 --##############################################################--
