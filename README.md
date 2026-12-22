@@ -96,3 +96,5 @@ This repository contains code and other assets from the following sources:
   - Advanced Sound Library from https://github.com/zorggn/love-asl (ISC license)
   - Unifont font from https://unifoundry.com/unifont/ (GNU GPLv2 license: https://unifoundry.com/LICENSE.txt)
   - DejaVu Sans font from https://dejavu-fonts.github.io/ (custom license: https://dejavu-fonts.github.io/License.html)
+
+For these parts of the repository, the original license applies. Any changes I have made to them are also licensed under these original licenses.
