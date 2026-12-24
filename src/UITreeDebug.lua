@@ -193,7 +193,7 @@ end
 ---@param key string The pressed key code.
 function UITreeDebug:keypressed(key)
     if key == "f2" then
-        if love.keyboard.isDown("lctrl", "rctrl") then
+        if _Utils.isCtrlPressed() then
             self.autoCollapseInvisible = not self.autoCollapseInvisible
             _Debug:print({_COLORS.aqua, string.format("[UI Debug] Auto-collapsing hidden UI elements: %s", self.autoCollapseInvisible and "ON" or "OFF")})
         else

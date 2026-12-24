@@ -573,13 +573,13 @@ end
 ---@param key string The key which has been pressed.
 function Console:keypressed(key)
 	-- the shortcut is Ctrl + `
-	if key == "`" and love.keyboard.isDown("lctrl", "rctrl") then
+	if key == "`" and _Utils.isCtrlPressed() then
 		self:toggleOpen()
 	end
 	if not self.active then
 		return
 	end
-	if key == "v" and love.keyboard.isDown("lctrl", "rctrl") then
+	if key == "v" and _Utils.isCtrlPressed() then
 		self:inputText(love.system.getClipboardText())
 	elseif key == "backspace" then
 		self:inputBackspace()
@@ -711,7 +711,7 @@ function Console:inputTab()
 		local commandStripped = self:getCommandWithoutLastWord()
 		if self.tabCompletionSelection == 0 or self.command == commandStripped .. self.tabCompletionList[self.tabCompletionSelection] then
 			-- Move through the suggestions.
-			if love.keyboard.isDown("lshift", "rshift") then
+			if _Utils.isShiftPressed() then
 				self.tabCompletionSelection = (self.tabCompletionSelection - 2) % #self.tabCompletionList + 1
 			else
 				self.tabCompletionSelection = self.tabCompletionSelection % #self.tabCompletionList + 1

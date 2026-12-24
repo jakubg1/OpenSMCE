@@ -1362,13 +1362,13 @@ end
 ---Returns whether the Shift key is pressed.
 ---@return boolean
 function utils.isShiftPressed()
-	return love.keyboard.isDown("lshift") or love.keyboard.isDown("rshift")
+	return love.keyboard.isDown("lshift", "rshift")
 end
 
 ---Returns whether the Ctrl key is pressed.
 ---@return boolean
 function utils.isCtrlPressed()
-	return love.keyboard.isDown("lctrl") or love.keyboard.isDown("rctrl")
+	return love.keyboard.isDown("lctrl", "rctrl")
 end
 
 --##############################################################--

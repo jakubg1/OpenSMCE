@@ -856,7 +856,12 @@ end
 
 ---Resets the level music and changes the track.
 function Level:restartMusic()
+	-- Randomize the tracks for the main level music and for the danger music.
 	self.config.music:nextTrack()
+	if self.config.dangerMusic then
+		self.config.dangerMusic:nextTrack()
+	end
+	-- Play the level music from the beginning.
 	if not self:isMusicMuted() then
 		self.config.music:getTrack():play()
 	end

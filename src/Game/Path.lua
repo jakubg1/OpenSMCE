@@ -32,7 +32,8 @@ function Path:new(map, pathData, pathBehavior)
 	self.spawnAmount = 0
 	self.spawnDistance = pathBehavior.spawnDistance
 	self.dangerDistance = pathBehavior.dangerDistance
-	self.dangerParticle = pathBehavior.dangerParticle or _Res:getParticleEffectConfig("particles/warning.json")
+	-- TODO: Remove the default danger particle and add the `particles/warning.json` reference to level data in the converter.
+	self.dangerParticle = pathBehavior.dangerParticle or (_Res:isResourceLoaded("particles/warning.json") and _Res:getParticleEffectConfig("particles/warning.json"))
 	self.dangerParticleLayer = pathBehavior.dangerParticleLayer
 	self.speeds = pathBehavior.speeds
 
@@ -157,6 +158,9 @@ end
 
 ---Spawns danger particles at the end of this Path.
 function Path:spawnDangerParticles()
+	if not self.dangerParticle then
+		return
+	end
 	local x, y = self:getPos(self.length)
 	_Game:spawnParticle(self.dangerParticle, x, y, self.dangerParticleLayer)
 end
