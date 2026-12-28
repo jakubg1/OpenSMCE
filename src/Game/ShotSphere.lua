@@ -181,7 +181,7 @@ function ShotSphere:moveStep()
 			end
 			_Vars:set("shot.bad", badShot)
 			if self.config.hitSound then
-				self.config.hitSound:play(self.x, self.y)
+				_Game:playSound(self.config.hitSound, self.x, self.y)
 			end
 			_Vars:unset("shot")
 			if not badShot and not self.markedAsSuccessfulShot then

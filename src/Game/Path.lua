@@ -179,7 +179,7 @@ function Path:spawnChain()
 		-- Play the new group sound.
 		if _Game.game.gameplayConfig.sphereBehavior.newGroupSound then
 			local x, y = self:getPos(0)
-			_Game.game.gameplayConfig.sphereBehavior.newGroupSound:play(x, y)
+			_Game:playSound(_Game.game.gameplayConfig.sphereBehavior.newGroupSound, x, y)
 		end
 	end
 end

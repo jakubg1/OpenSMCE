@@ -30,7 +30,7 @@ function Projectile:new(data, config, targetSphere)
         end
 
         if config.spawnSound then
-            config.spawnSound:play()
+            _Game:playSound(config.spawnSound)
         end
     end
 
@@ -89,8 +89,9 @@ function Projectile:explode()
     _Vars:unset("hitSphere")
 
     if self.config.destroySound then
-        self.config.destroySound:play(self.x, self.y)
+        _Game:playSound(self.config.destroySound, self.x, self.y)
     end
+    -- TODO: Make the destroy particle optional.
 	_Game:spawnParticle(self.config.destroyParticle, self.x, self.y, self.config.destroyParticleLayer)
 end
 

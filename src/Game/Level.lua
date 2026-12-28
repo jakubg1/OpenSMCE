@@ -176,7 +176,7 @@ function Level:updateDanger(dt)
 	if self.config.dangerLoopSound then
 		if newDanger and not self.danger then
 			-- Entered danger zone this frame.
-			self.dangerLoopSound = self.config.dangerLoopSound:play()
+			self.dangerLoopSound = _Game:playSound(self.config.dangerLoopSound)
 		elseif not newDanger and self.danger then
 			-- Left danger zone this frame.
 			self.dangerLoopSound:stop()
@@ -198,7 +198,7 @@ function Level:updateDanger(dt)
 		if self.warningDelay >= self.warningDelayMax then
 			self.map:spawnDangerParticles()
 			if self.config.dangerSound then
-				self.config.dangerSound:play()
+				_Game:playSound(self.config.dangerSound)
 			end
 			self.warningDelay = 0
 		end
@@ -895,7 +895,7 @@ function Level:jumpToSequenceStep(stepN)
 	elseif step.type == "gameplay" then
 		self.levelSequenceVars = {warmupTime = 0}
 		if self.config.warmupLoopSound then
-			self.warmupLoop = self.config.warmupLoopSound:play()
+			self.warmupLoop = _Game:playSound(self.config.warmupLoopSound)
 		end
 	elseif step.type == "waitForCollectibles" then
 		self.levelSequenceVars = {}
@@ -1010,10 +1010,10 @@ function Level:lose()
 	end
 	-- play loss sounds
 	if self.config.failSound then
-		self.config.failSound:play()
+		_Game:playSound(self.config.failSound)
 	end
 	if self.config.failLoopSound then
-		self.failLoop = self.config.failLoopSound:play()
+		self.failLoop = _Game:playSound(self.config.failLoopSound)
 	end
 	-- update sequence step
 	local jumpTo = self.levelSequence[self.levelSequenceStep].onFail
@@ -1518,7 +1518,7 @@ function Level:spawnNet()
 		self.netParticle = _Game:spawnParticle(netConfig.particle, x, y, netConfig.particleLayer)
 	end
 	if not self.netSound then
-		self.netSound = netConfig.sound:play(x, y)
+		self.netSound = _Game:playSound(netConfig.sound, x, y)
 	end
 end
 

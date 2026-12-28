@@ -42,7 +42,7 @@ function Debug:new()
 	---@type ParticlePacket[]
 	self.particles = {}
 	---Stores sounds played by the `sound` command. Useful to clear them later.
-	---@type SoundInstanceList[]
+	---@type SoundEffect[]
 	self.sounds = {}
 
 	-- Register network test commands.
@@ -103,6 +103,9 @@ function Debug:update(dt)
 	if _Game.timer then
 		self.profTimer:putValue(_Game.timer.time)
 	end
+
+	_Utils.removeDeadObjects(self.particles)
+	_Utils.removeDeadObjects(self.sounds)
 end
 
 ---Draws the debug class, which includes the help overlay, profiler, console, UI debugging and all elements controlled with F* keys.
@@ -263,6 +266,18 @@ function Debug:getDebugParticle()
 	return s
 end
 
+function Debug:getDebugSound()
+	local soundManager = _Game.soundManager
+	if not soundManager then
+		return ""
+	end
+	local s = ""
+
+	s = s .. "SoundEffect# = " .. tostring(soundManager:getSoundEffectCount()) .. "\n"
+
+	return s
+end
+
 function Debug:getDebugSession()
 	local session = _Game.game:getSession()
 	if not session then
@@ -384,6 +399,8 @@ function Debug:getRightDebugInfo()
 	local s = ""
 	s = s .. "\n===== PARTICLE =====\n"
 	s = s .. self:getDebugParticle()
+	s = s .. "\n===== SOUND =====\n"
+	s = s .. self:getDebugSound()
 	s = s .. "\n===== OPTIONS =====\n"
 	s = s .. self:getDebugOptions()
 	return s
@@ -615,7 +632,7 @@ end
 ---Plays a sound event at the mouse cursor.
 ---@param soundEvent SoundEvent The sound event to be played.
 function Debug:commandSound(soundEvent)
-	local sound = soundEvent:play(_MouseX, _MouseY)
+	local sound = _Game:playSound(soundEvent, _MouseX, _MouseY)
 	table.insert(self.sounds, sound)
 	if sound then
 		self:print(string.format("Played sound `%s`", soundEvent.path))

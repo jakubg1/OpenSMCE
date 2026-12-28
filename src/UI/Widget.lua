@@ -223,7 +223,7 @@ function UIWidget:show()
 	end
 	-- Play the sound if defined.
 	if self.sounds["in"] then
-		self.sounds["in"]:play()
+		_Game:playSound(self.sounds["in"])
 	end
 end
 
@@ -241,7 +241,7 @@ function UIWidget:hide()
 	end
 	-- Play the sound if defined.
 	if self.sounds["out"] then
-		self.sounds["out"]:play()
+		_Game:playSound(self.sounds["out"])
 	end
 end
 

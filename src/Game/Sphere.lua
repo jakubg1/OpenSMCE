@@ -247,7 +247,7 @@ function Sphere:deleteVisually(ghostTime, crushed)
 			end
 			-- Play a sound.
 			if self.config.destroySound then
-				self.config.destroySound:play(x, y)
+				_Game:playSound(self.config.destroySound, x, y)
 			end
 			-- Execute a Game Event.
 			if self.config.destroyEvent then
@@ -290,7 +290,7 @@ function Sphere:breakChainLevel()
 	self.chainLevel = self.chainLevel - 1
 	local x, y = self:getPos()
 	if self.config.chainDestroySound then
-		self.config.chainDestroySound:play(x, y)
+		_Game:playSound(self.config.chainDestroySound, x, y)
 	end
 	if self.config.chainDestroyParticle then
 		_Game:spawnParticle(self.config.chainDestroyParticle, x, y, self.config.chainDestroyParticleLayer)
@@ -347,7 +347,7 @@ function Sphere:applyEffect(effectConfig, infectionSize, infectionTime, effectGr
 
 	-- Sound effect.
 	if effectConfig.applySound then
-		effectConfig.applySound:play(x, y)
+		_Game:playSound(effectConfig.applySound, x, y)
 	end
 end
 

@@ -91,14 +91,6 @@ end
 ---Updates the Resource Manager. This includes updating sound and music, and also loads a next group of files during the step load process.
 ---@param dt number Delta time in seconds.
 function ResourceManager:update(dt)
-	-- Update volumes globally.
-	-- TODO: This is not the place to do it!
-	for key, resource in pairs(self.resources) do
-		if resource.asset and resource.asset.update then
-			resource.asset:update(dt)
-		end
-	end
-
 	-- Load as many resources as we can within the span of a few frames
 	local stepLoadStart = love.timer.getTime()
 	local stepLoadEnd = 0

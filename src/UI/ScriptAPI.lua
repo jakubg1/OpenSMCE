@@ -122,7 +122,7 @@ function api.playlistVolume(playlist, volume, duration) _Res:getMusicPlaylist(pl
 function api.playlistSkip(playlist) _Res:getMusicPlaylist(playlist):nextTrack() end
 ---comment
 ---@param sound any
-function api.playSound(sound) _Res:getSoundEvent(sound):play() end
+function api.playSound(sound) _Game:playSound(_Res:getSoundEvent(sound)) end
 
 ---comment
 ---@param name any

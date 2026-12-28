@@ -42,7 +42,7 @@ function PathEntity:new(path, config)
 
 	if self.config.loopSound then
 		local x, y = self:getPos()
-		self.sound = self.config.loopSound:play(x, y)
+		self.sound = _Game:playSound(self.config.loopSound, x, y)
 	end
 
 	self.delQueue = false
@@ -118,7 +118,7 @@ function PathEntity:update(dt)
 				sphereGroup:destroySphere(#sphereGroup.spheres)
 				if self.config.sphereDestroySound then
 					local x, y = self:getPos()
-					self.config.sphereDestroySound:play(x, y)
+					_Game:playSound(self.config.sphereDestroySound, x, y)
 				end
 				self.destroyedSpheres = self.destroyedSpheres + 1
 				-- if this sphere is the last sphere, the entity gets rekt
@@ -194,7 +194,7 @@ function PathEntity:explode()
 		_Game:spawnParticle(self.config.destroyParticle, x, y, self.config.destroyParticleLayer)
 	end
 	if self.config.destroySound then
-		self.config.destroySound:play(x, y)
+		_Game:playSound(self.config.destroySound, x, y)
 	end
 
 	_Vars:unset("entity")

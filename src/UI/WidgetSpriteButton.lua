@@ -36,7 +36,7 @@ function UIWidgetSpriteButton:click()
 	if not self.hovered or self.clicked then return end
 	self.clicked = true
 	if self.clickSound then
-		self.clickSound:play()
+		_Game:playSound(self.clickSound)
 	end
 	print("Button clicked: " .. self.parent:getFullName())
 end
@@ -47,7 +47,7 @@ function UIWidgetSpriteButton:unclick()
 		self.parent:executeAction("buttonClick")
 	end
 	if self.releaseSound then
-		self.releaseSound:play()
+		_Game:playSound(self.releaseSound)
 	end
 	self.clicked = false
 end
@@ -98,7 +98,7 @@ function UIWidgetSpriteButton:draw()
 		self.hovered = hovered
 		--if not self.hovered and self.clicked then self:unclick() end
 		if hovered and self.hoverSound then
-			self.hoverSound:play()
+			_Game:playSound(self.hoverSound)
 		end
 	end
 

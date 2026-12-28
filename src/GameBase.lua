@@ -3,6 +3,7 @@ local Timer = require("src.Timer")
 local RuntimeManager = require("src.RuntimeManager")
 local UIManager = require("src.UI.Manager")
 local ParticleManager = require("src.Particle.Manager")
+local SoundManager = require("src.Essentials.SoundManager")
 local Game = require("src.Game.Game")
 
 ---Main class for a Game. Handles everything the Game has to do.
@@ -18,6 +19,7 @@ function GameBase:new(name)
 	self.runtimeManager = nil
 	self.uiManager = nil
 	self.particleManager = nil
+	self.soundManager = nil
 
 	self.game = nil
 end
@@ -43,8 +45,9 @@ function GameBase:init()
 	-- Step 4. Create a runtime manager
 	self.runtimeManager = RuntimeManager()
 
-	-- Step 5. Create a Particle Manager
+	-- Step 5. Create a Particle Manager and a Sound Manager
 	self.particleManager = ParticleManager()
+	self.soundManager = SoundManager()
 
 	-- Step 6. Set up the UI Manager
 	self.uiManager = UIManager()
@@ -87,6 +90,7 @@ function GameBase:tick(dt)
 	self.game:tick(dt)
 	self.uiManager:update(dt)
 	self.particleManager:update(dt)
+	self.soundManager:update(dt)
 
 	if self:isRichPresenceEnabled() then
 		self:updateRichPresence()
@@ -109,6 +113,15 @@ function GameBase:spawnParticle(particleEffect, x, y, layer)
 	return self.particleManager:spawnParticlePacket(particleEffect, x, y, layer)
 end
 
+---Plays a sound event, creating and returning a sound effect.
+---@param soundEvent SoundEvent The sound event that will be played.
+---@param x number? The initial X position of the sound effect. If not specified, the sound will not be affected by 3D effects.
+---@param y number? The initial Y position of the sound effect. If not specified, the sound will not be affected by 3D effects.
+---@return SoundEffect
+function GameBase:playSound(soundEvent, x, y)
+	return self.soundManager:playSound(soundEvent, x, y)
+end
+
 ---Executes a Game Event.
 ---@param event GameEventConfig The game event to be executed.
 ---@param x number? The X position where the event should be executed.
@@ -128,7 +141,8 @@ function GameBase:executeGameEvent(event, x, y)
 	elseif event.type == "random" then
 		self:executeGameEvent(event.events[math.random(#event.events)], x, y)
 	elseif event.type == "playSound" then
-		event.soundEvent:play()
+		-- TODO: A field to either accept or decline the game event's position (if we want to make it always global)?
+		self:playSound(event.soundEvent)
 	else
 		-- This is not a builtin event. Let's pass it over to game-specific logic.
 		self.game:executeGameEvent(event, x, y)

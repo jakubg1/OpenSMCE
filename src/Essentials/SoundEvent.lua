@@ -1,6 +1,6 @@
 local class = require "com.class"
 local SoundInstance = require("src.Essentials.SoundInstance")
-local SoundInstanceList = require("src.Essentials.SoundInstanceList")
+local SoundInstanceList = require("src.Essentials.SoundEffect")
 
 ---Represents a Sound Event, which can be played by miscellaneous events during the game and from the user interface.
 ---@class SoundEvent
@@ -31,17 +31,9 @@ function SoundEvent:new(config, path)
             self.sounds[i] = entry
         end
     end
-end
 
----Updates the Sound Event. This is required so that the sound volume can update according to the game volume.
----@param dt number Time delta in seconds.
-function SoundEvent:update(dt)
-    for i, entry in ipairs(self.sounds) do
-        entry.playsThisFrame = 0
-        for j, instance in ipairs(entry.instances) do
-            instance:update(dt)
-        end
-    end
+    -- Used to determine whether the sound event has been played at this frame.
+    self.lastPlayed = nil
 end
 
 ---Returns the first free instance of this SoundEvent's sound, or `1` if none are available right now (play the first instance).
@@ -60,12 +52,22 @@ end
 
 ---Plays a Sound Event and returns a SoundInstance or itself.
 ---Returning a SoundInstanceList allows the caller to change the sound parameters (like position) while the sound is playing.
+---
+---You should call `_Game:playSound()` instead so that the created sounds can be also managed by the game.
 ---@param x number? The X position of the sound for sounds which support 3D positioning.
 ---@param y number? The Y position of the sound for sounds which support 3D positioning.
----@return SoundInstanceList
+---@return SoundEffect
 function SoundEvent:play(x, y)
+    -- Are we playing this event first time this frame?
+    local firstTime = self.lastPlayed ~= _TotalTime
+    self.lastPlayed = _TotalTime
+    -- Spawn the instances.
+    ---@type SoundInstance[]
     local instances = {}
     for i, entry in ipairs(self.sounds) do
+        if firstTime then
+            entry.playsThisFrame = 0
+        end
         local conditionsPassed = true
         if entry.config.playsPerFrame and entry.playsThisFrame >= entry.config.playsPerFrame then
             -- Entry playback limit this frame reached, don't play anything.

@@ -17,11 +17,19 @@ end
 ---Updates a Sound Instance, so it can adapt to the game volume.
 ---@param dt number Time delta in seconds.
 function SoundInstance:update(dt)
+    self:updateVolume()
+end
+
+---Updates this instance's volume.
+---@private
+function SoundInstance:updateVolume()
     self.sound:setVolume(_Game:getSoundVolume() * self.volume)
 end
 
 ---Plays the Instance.
 function SoundInstance:play()
+    -- Make sure the volume is correct from the first sample.
+    self:updateVolume()
     self.sound:play()
 end
 

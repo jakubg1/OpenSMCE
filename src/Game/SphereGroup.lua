@@ -527,7 +527,7 @@ function SphereGroup:join()
 	-- play a sound
 	if self.config.joinSound then
 		local x, y = self.sphereChain.path:getPos(self.offset)
-		self.config.joinSound:play(x, y)
+		_Game:playSound(self.config.joinSound, x, y)
 	end
 end
 
@@ -814,7 +814,7 @@ function SphereGroup:matchAndDeleteEffect(position, effectConfig)
 	end
 	-- Play sounds.
 	if effectConfig.destroySound then
-		effectConfig.destroySound:play(x, y)
+		_Game:playSound(effectConfig.destroySound, x, y)
 	end
 	-- Execute a score event.
 	if effectConfig.destroyScoreEvent then

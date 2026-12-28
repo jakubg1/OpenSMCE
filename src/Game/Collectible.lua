@@ -24,7 +24,7 @@ function Collectible:new(data, config, x, y)
 		self.accelerationX, self.accelerationY = acceleration.x, acceleration.y
 
 		if self.config.spawnSound then
-			self.config.spawnSound:play(self.x, self.y)
+			_Game:playSound(self.config.spawnSound, self.x, self.y)
 		end
 	end
 
@@ -80,7 +80,7 @@ function Collectible:catch()
 	end
 
 	if self.config.pickupSound then
-		self.config.pickupSound:play(self.x, self.y)
+		_Game:playSound(self.config.pickupSound, self.x, self.y)
 	end
 	if self.config.pickupParticle then
 		_Game:spawnParticle(self.config.pickupParticle, self.x, self.y, self.config.pickupParticleLayer)

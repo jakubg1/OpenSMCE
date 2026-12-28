@@ -20,6 +20,8 @@ function RootScene:new()
     self.uiManager = nil
     ---@type ParticleManager?
     self.particleManager = nil
+    ---@type SoundManager?
+    self.soundManager = nil
     ---@type Timer?
     self.timer = nil
 	error("RootScene is an abstract class and cannot be instantiated directly. Fix ur code smhsmh")
@@ -83,6 +85,15 @@ end
 ---@param layer string The layer the particles are supposed to be drawn on.
 ---@return ParticlePacket
 function RootScene:spawnParticle(particleEffect, x, y, layer)
+	error("Not implemented")
+end
+
+---Plays a sound event, creating and returning a sound effect.
+---@param soundEvent SoundEvent The sound event that will be played.
+---@param x number? The initial X position of the sound effect. If not specified, the sound will not be affected by 3D effects.
+---@param y number? The initial Y position of the sound effect. If not specified, the sound will not be affected by 3D effects.
+---@return SoundEffect
+function RootScene:playSound(soundEvent, x, y)
 	error("Not implemented")
 end
 
