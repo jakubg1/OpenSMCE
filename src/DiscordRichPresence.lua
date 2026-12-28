@@ -1,11 +1,9 @@
 local class = require "com.class"
 
 ---Handles the Discord Rich Presence. This class communicates with the actual Rich Presence code.
----@class DiscordRichPresence
----@overload fun():DiscordRichPresence
+---@class DiscordRichPresence : Class
+---@overload fun(): DiscordRichPresence
 local DiscordRichPresence = class:derive("DiscordRichPresence")
-
-
 
 ---Constructs this class.
 function DiscordRichPresence:new()
@@ -20,13 +18,7 @@ function DiscordRichPresence:new()
 	self.updateTime = 0
 
 	self.status = {}
-
-	local egg = self:getEgg()
-	if egg then
-		self.egg = egg
-	end
-
-
+	self.egg = self:getEgg()
 
 	local success, err = pcall(function() self:init() end)
 	if not success then
@@ -34,8 +26,6 @@ function DiscordRichPresence:new()
 		_Log:printt("DiscordRichPresence", string.format("Failed to load the Discord Rich Presence module!\nMore info:\n%s\nDiscord Rich Presence will be inactive in this session.", err))
 	end
 end
-
-
 
 ---Includes and initializes the actual Rich Presence code.
 function DiscordRichPresence:init()
@@ -62,8 +52,6 @@ function DiscordRichPresence:init()
 	end
 end
 
-
-
 ---Updates the Discord Rich Presence.
 ---@param dt number Delta time in seconds.
 function DiscordRichPresence:update(dt)
@@ -71,9 +59,8 @@ function DiscordRichPresence:update(dt)
 	self:updateRun(dt)
 end
 
-
-
 ---Checks whether the Discord Rich Presence setting has changed and turns Rich Presence on or off accordingly.
+---@private
 function DiscordRichPresence:updateEnabled()
 	local setting = _Settings:getSetting("discordRPC") and _Game:isRichPresenceEnabled()
 	local applicationID = _Game:getRichPresenceApplicationID() or _DISCORD_APPLICATION_ID
@@ -91,8 +78,6 @@ function DiscordRichPresence:updateEnabled()
 	end
 end
 
-
-
 ---Actual update function for Discord Rich Presence.
 ---Internal function; use `:update()` instead.
 ---@private
@@ -101,7 +86,6 @@ function DiscordRichPresence:updateRun(dt)
 	if not self.rpcMain then
 		return
 	end
-
 	self.updateTime = self.updateTime + dt
 	if self.updateTime >= self.UPDATE_INTERVAL then
 		self.updateTime = 0
@@ -110,33 +94,24 @@ function DiscordRichPresence:updateRun(dt)
 	self.rpcMain.runCallbacks()
 end
 
-
-
 ---Connects Discord Rich Presence.
 ---@param applicationID string? Application ID to be used. Otherwise, a default value of `_DISCORD_APPLICATION_ID` will be used instead.
 function DiscordRichPresence:connect(applicationID)
 	applicationID = applicationID or _DISCORD_APPLICATION_ID
-
-	if not self.rpcMain then
+	if not self.rpcMain or self.enabled then
 		return
 	end
-	
-	if self.enabled then return end
 	_Log:printt("DiscordRPC", "Connecting...")
 	self.rpcMain.initialize(applicationID, true)
 	self.enabled = true
 	self.applicationID = applicationID
 end
 
-
-
 ---Disconnects Discord Rich Presence.
 function DiscordRichPresence:disconnect()
-	if not self.rpcMain then
+	if not self.rpcMain or not self.enabled then
 		return
 	end
-	
-	if not self.enabled then return end
 	_Log:printt("DiscordRPC", "Disconnecting...")
     self.rpcMain.shutdown()
 	self.enabled = false
@@ -144,8 +119,6 @@ function DiscordRichPresence:disconnect()
 	self.username = nil
 	self.applicationID = nil
 end
-
-
 
 ---Updates information to be displayed in the player's Discord Rich Presence section.
 ---@param line1 string? The first line.
@@ -155,18 +128,13 @@ function DiscordRichPresence:setStatus(line1, line2, countTime)
 	self.status = {details = line1, state = line2}
 	if countTime then
 		self.status.startTimestamp = os.time(os.date("*t"))
-	else
-		self.status.startTimestamp = nil
 	end
 	self.status.largeImageKey = "icon_rpc"
-	if self.egg then
-		self.status.largeImageText = self.egg
-	end
+	self.status.largeImageText = self.egg
 end
 
-
-
 ---Returns a random witty comment to be shown... uh, somewhere.
+---@private
 ---@return string?
 function DiscordRichPresence:getEgg()
 	local rawEggs = _Utils.loadFile("assets/eggs_rpc.txt")
@@ -176,7 +144,5 @@ function DiscordRichPresence:getEgg()
 	local eggs = _Utils.strSplit(rawEggs, "\n")
 	return eggs[math.random(1, #eggs)]
 end
-
-
 
 return DiscordRichPresence
