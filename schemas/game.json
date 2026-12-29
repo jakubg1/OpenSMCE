@@ -19,11 +19,16 @@
         },
         "nativeResolution": {
             "$ref": "_structures/Vector2.json",
-            "description": "The native resolution of the game."
+            "description": "The native (logical) resolution of the game."
         },
         "windowResolution": {
             "$ref": "_structures/Vector2.json",
             "description": "The window size used for when the game is started. Useful for games with very low or high native resolution. By default, the game will start with its native resolution."
+        },
+        "canvasResolution": {
+            "$ref": "_structures/Vector2.json",
+            "description": "The canvas resolution. If specified and different to nativeResolution, the game screen will have this size, but the coordinate system will adapt to the nativeResolution.",
+            "markdownDescription": "The canvas resolution. If specified and different to `nativeResolution`, the game screen will have this size, but the coordinate system will adapt to the `nativeResolution`."
         },
         "resizableWindow": {
             "type": "boolean",

@@ -6,10 +6,11 @@ local Display = class:derive("Display")
 
 ---Constructs a Display Manager.
 function Display:new()
-    self.w, self.h = 800, 600 -- Current window size.
-    self.windowW, self.windowH = 800, 600 -- Default window resolution in windowed mode.
+    self.defaultWindowW, self.defaultWindowH = 800, 600 -- Default window resolution in windowed mode.
+    self.windowW, self.windowH = 800, 600 -- Current window size.
+    self.canvasW, self.canvasH = 800, 600 -- The canvas resolution.
+    self.logicalW, self.logicalH = 800, 600 -- The logical (native) resolution.
     self.resizable = true -- Whether the window is resizable.
-    self.bufferW, self.bufferH = 800, 600 -- Native game resolution.
     self.renderCanvas = nil
     self.debugCanvas = nil
     self.renderMode = "filtered"
@@ -27,7 +28,7 @@ end
 ---@param title string The window title.
 ---@param maximized boolean? If set, the window will be maximized.
 function Display:setResolution(w, h, resizable, title, maximized)
-    self.windowW, self.windowH = w, h
+    self.defaultWindowW, self.defaultWindowH = w, h
     self.resizable = resizable
     local ww, wh = self:getSafeWindowSize()
 	love.window.setMode(ww, wh, {resizable = resizable})
@@ -35,7 +36,7 @@ function Display:setResolution(w, h, resizable, title, maximized)
 		love.window.maximize()
 	end
 	love.window.setTitle(title)
-    self.w, self.h = love.graphics.getDimensions()
+    self.windowW, self.windowH = love.graphics.getDimensions()
 end
 
 ---Sets whether the window should be fullscreen.
@@ -46,16 +47,16 @@ function Display:setFullscreen(fullscreen)
     end
     local ww, wh = self:getSafeWindowSize()
     love.window.setMode(ww, wh, {fullscreen = fullscreen, resizable = self.resizable})
-    self.w, self.h = love.graphics.getDimensions()
+    self.windowW, self.windowH = love.graphics.getDimensions()
     self:populateSpriteAtlases()
 end
 
 ---Generates a new Canvas which can be drawn on.
----@param w integer The new canvas width (native width).
----@param h integer The new canvas height (native height).
+---@param w integer The new canvas width.
+---@param h integer The new canvas height.
 ---@param mode "filtered"|"pixel"|"pixelPerfect" The canvas mode. If `"pixel"`, the canvas image will not be interpolated.
 function Display:setCanvas(w, h, mode)
-    self.bufferW, self.bufferH = w, h
+    self.canvasW, self.canvasH = w, h
     self.renderMode = mode
     -- Create the main render canvas. This is where the entire screen contents will be assembled each frame from all layers.
 	self.renderCanvas = love.graphics.newCanvas(w, h)
@@ -68,6 +69,13 @@ function Display:setCanvas(w, h, mode)
     end
     -- The debug canvas is active for any `love.graphics.*` calls while the Renderer is active.
     self.debugCanvas = love.graphics.newCanvas(w, h)
+end
+
+---Sets the logical game resolution. This alters the coordinate system for this game.
+---@param w integer The new logical width (native width).
+---@param h integer The new logical height (native height).
+function Display:setLogicalResolution(w, h)
+    self.logicalW, self.logicalH = w, h
 end
 
 ---(Re)populates all Sprite Atlases.
@@ -88,9 +96,9 @@ function Display:getSafeWindowSize()
     -- Accomodate for stuff like taskbars.
     local maxW, maxH = w * 0.9, h * 0.9
     -- We are going to preserve the aspect ratio, so we will look for the smaller of two maximum coefficients for each dimension.
-    local sx, sy = maxW / self.windowW, maxH / self.windowH
+    local sx, sy = maxW / self.defaultWindowW, maxH / self.defaultWindowH
     local scale = math.min(math.min(sx, sy), 1)
-    return self.windowW * scale, self.windowH * scale
+    return self.defaultWindowW * scale, self.defaultWindowH * scale
 end
 
 ---Returns the X offset of actual screen contents.
@@ -98,14 +106,14 @@ end
 ---in such a way that the contents are exactly in the center.
 ---@return number
 function Display:getDisplayOffsetX()
-	return (self.w - self.bufferW * self:getCanvasScale()) / 2
+	return (self.windowW - self.canvasW * self:getCanvasScale()) / 2
 end
 
 ---Returns the Y offset of actual screen contents.
 ---This will only be non-zero in the `"pixelPerfect"` canvas mode.
 ---@return number
 function Display:getDisplayOffsetY()
-	return (self.h - self.bufferH * self:getCanvasScale()) / 2
+	return (self.windowH - self.canvasH * self:getCanvasScale()) / 2
 end
 
 ---Returns the scale of screen contents, depending on the current window size.
@@ -113,11 +121,29 @@ end
 ---If the display mode is `"pixelPerfect"`, the result is brought down to the nearest integer.
 ---@return number
 function Display:getCanvasScale()
-    local scale = self.h / self.bufferH
+    local scale = self.windowH / self.canvasH
     if self.renderMode == "pixelPerfect" then
         return math.max(math.floor(scale), 1)
     end
 	return scale
+end
+
+---Returns the ratio between the canvas resolution and the logical resolution, in both axes.
+---This is (1, 1) unless the canvas resolution has been specifically set to something different than the logical resolution.
+---
+---This does NOT change with the window size, as the canvas has a constant size and is scaled to the window.
+---@return number, number
+function Display:getLogicalScale()
+    return self.canvasW / self.logicalW, self.canvasH / self.logicalH
+end
+
+---Returns the scale of screen contents to logical coordinates.
+---This is `:getCanvasScale()` multiplied by `:getLogicalScale()`.
+---@return number, number
+function Display:getTotalLogicalScale()
+    local s = self:getCanvasScale()
+    local sx, sy = self:getLogicalScale()
+    return s * sx, s * sy
 end
 
 ---Returns the logical position of the given onscreen point.
@@ -125,8 +151,9 @@ end
 ---@param y number The Y coordinate of which the logical position will be returned.
 ---@return number, number
 function Display:posFromScreen(x, y)
-    x = (x - self:getDisplayOffsetX()) / self:getCanvasScale()
-    y = (y - self:getDisplayOffsetY()) / self:getCanvasScale()
+    local sx, sy = self:getTotalLogicalScale()
+    x = (x - self:getDisplayOffsetX()) / sx
+    y = (y - self:getDisplayOffsetY()) / sy
 	return x, y
 end
 
@@ -135,8 +162,9 @@ end
 ---@param y number The Y coordinate of which the onscreen position will be returned.
 ---@return number, number
 function Display:posOnScreen(x, y)
-    x = x * self:getCanvasScale() + self:getDisplayOffsetX()
-    y = y * self:getCanvasScale() + self:getDisplayOffsetY()
+    local sx, sy = self:getTotalLogicalScale()
+    x = x * sx + self:getDisplayOffsetX()
+    y = y * sy + self:getDisplayOffsetY()
 	return x, y
 end
 
@@ -195,7 +223,7 @@ end
 ---@param w integer Window width, in pixels.
 ---@param h integer Window height, in pixels.
 function Display:resize(w, h)
-    self.w, self.h = w, h
+    self.windowW, self.windowH = w, h
 end
 
 return Display

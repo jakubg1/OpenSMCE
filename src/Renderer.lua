@@ -7,6 +7,7 @@ local Renderer = Class:derive("Renderer")
 
 ---Creates a new Renderer.
 function Renderer:new()
+    self.mx, self.my = 1, 1 -- The working X and Y position multipliers
     self.r, self.g, self.b = 1, 1, 1 -- The working color
     self.alpha = 1 -- The working opacity
     self.font = love.graphics.getFont() -- The working font
@@ -49,6 +50,13 @@ function Renderer:getLayers()
     local layers = _Utils.tableGetSortedKeys(self.layers)
     table.sort(layers, function(a, b) return self.layers[a] < self.layers[b] end)
     return layers
+end
+
+---Sets the position multipliers, used to compensate the game's logical resolution.
+---@param x number The X scale multiplier.
+---@param y number The Y scale multiplier.
+function Renderer:setXYScale(x, y)
+    self.mx, self.my = x, y
 end
 
 ---Sets a color the following `:draw*()` calls will tint the drawn elements with, using a Color instance.
@@ -134,8 +142,8 @@ function Renderer:getBaseQueueItem()
         r = self.r, g = self.g, b = self.b,
         alpha = self.alpha,
         font = self.font,
-        scissorX = self.sx, scissorY = self.sy,
-        scissorW = self.sw, scissorH = self.sh,
+        scissorX = self.sx and self.sx * self.mx, scissorY = self.sy and self.sy * self.my,
+        scissorW = self.sw and self.sw * self.mx, scissorH = self.sh and self.sh * self.my,
         stencilFn = self.workStencil.fn,
         stencilAction = self.workStencil.action,
         stencilValue = self.workStencil.value,
@@ -158,8 +166,8 @@ function Renderer:drawRectangle(mode, x, y, w, h)
     local item = self:getBaseQueueItem()
     item.type = "rectangle"
     item.mode = mode
-    item.x, item.y = x, y
-    item.w, item.h = w, h
+    item.x, item.y = x * self.mx, y * self.my
+    item.w, item.h = w * self.mx, h * self.my
     table.insert(self.queue, item)
 end
 
@@ -178,7 +186,7 @@ function Renderer:drawImage(image, quad, x, y, rot, sx, sy, ox, oy)
     item.type = "image"
     item.image = image
     item.quad = quad
-    item.x, item.y = x, y
+    item.x, item.y = x * self.mx, y * self.my
     item.rot = rot
     item.sx, item.sy = sx, sy
     item.ox, item.oy = ox, oy
@@ -196,7 +204,7 @@ function Renderer:drawText(text, x, y, rot, sx, sy)
     local item = self:getBaseQueueItem()
     item.type = "text"
     item.text = text
-    item.x, item.y = x, y
+    item.x, item.y = x * self.mx, y * self.my
     item.rot = rot
     item.sx, item.sy = sx, sy
     table.insert(self.queue, item)

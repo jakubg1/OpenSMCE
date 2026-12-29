@@ -34,26 +34,32 @@ function GameBase:init()
 	-- Step 2. Initialize the window and canvas
 	local ww, wh = self:getWindowResolution()
 	_Display:setResolution(ww, wh, self.config.resizableWindow, self:getWindowTitle(), _Settings:getSetting("maximizeOnStart"))
-	local w, h = self:getNativeResolution()
+	local w, h = self:getCanvasResolution()
 	_Display:setCanvas(w, h, self:getCanvasRenderingMode())
-	_Renderer:setLayers(self.config.layers and self.config.layers.layers)
+	local lw, lh = self:getNativeResolution()
+	_Display:setLogicalResolution(lw, lh)
 
-	-- Step 3. Initialize RNG and timer
+	-- Step 3. Initialize the renderer
+	_Renderer:setLayers(self.config.layers and self.config.layers.layers)
+	local lx, ly = _Display:getLogicalScale()
+	_Renderer:setXYScale(lx, ly)
+
+	-- Step 4. Initialize RNG and timer
 	self.timer = Timer()
 	math.randomseed(os.time())
 
-	-- Step 4. Create a runtime manager
+	-- Step 5. Create a runtime manager
 	self.runtimeManager = RuntimeManager()
 
-	-- Step 5. Create a Particle Manager and a Sound Manager
+	-- Step 6. Create a Particle Manager and a Sound Manager
 	self.particleManager = ParticleManager()
 	self.soundManager = SoundManager()
 
-	-- Step 6. Set up the UI Manager
+	-- Step 7. Set up the UI Manager
 	self.uiManager = UIManager()
 	self.uiManager:loadScript()
 
-	-- Step 7. Load the game
+	-- Step 8. Load the game
 	self.game = Game(self)
 end
 
@@ -149,17 +155,26 @@ function GameBase:executeGameEvent(event, x, y)
 	end
 end
 
----Returns the native resolution of this Game.
+---Returns the native (logical) resolution of this Game.
 ---@return integer, integer
 function GameBase:getNativeResolution()
 	return self.config.nativeResolution.x, self.config.nativeResolution.y
+end
+
+---Returns the resolution of this game, in pixels.
+---@return integer, integer
+function GameBase:getCanvasResolution()
+	if not self.config.canvasResolution then
+		return self:getNativeResolution()
+	end
+	return self.config.canvasResolution.x, self.config.canvasResolution.y
 end
 
 ---Returns the default window resolution of this Game.
 ---@return integer, integer
 function GameBase:getWindowResolution()
 	if not self.config.windowResolution then
-		return self:getNativeResolution()
+		return self:getCanvasResolution()
 	end
 	return self.config.windowResolution.x, self.config.windowResolution.y
 end
