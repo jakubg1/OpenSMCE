@@ -13,10 +13,9 @@ Note that you may need to change the LÖVE executable path in that file first.
 
 ## Games
 There are currently no released games which can be installed on this engine.
-However, that doesn't mean you can't play anything - you can convert the original *Luxor* and *Luxor: Amun Rising* games.
-Please refer to the [game converter](https://github.com/jakubg1/OpenSMCE_Converter) repository for more information.
+However, that doesn't mean you can't play anything - you can convert the original *Luxor* and *Luxor: Amun Rising* games, as well as play mods made for these games!
+Please refer to the [**First Steps**](https://github.com/jakubg1/OpenSMCE/wiki/First-Steps) guide for more information.
 
-Mods for these games will be supported in an upcoming release.
 Other Luxor installments such as Luxor 2 and beyond as well as other games like Zuma and Sparkle are currently unsupported.
 
 You can have multiple games at once - each game is its own directory in the `games` folder.
