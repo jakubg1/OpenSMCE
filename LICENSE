@@ -1,7 +1,7 @@
 MIT + NO CLAUDE License (MITNC-1.0)
 SPDX-License-Identifier: LicenseRef-MITNC-1.0
 
-Copyright (c) 2020-2026 jakubg1 & contributors
+Copyright (c) 2020-2027 jakubg1 & contributors
 
 Permission is hereby granted, free of charge, to any person or entity —
 EXCEPT any Excluded Party defined below — obtaining a copy of this
